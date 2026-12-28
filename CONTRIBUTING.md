@@ -21,9 +21,11 @@ npm run check   # typecheck, tests, build, package lint (publint, arethetypeswro
 
 ## Commits
 
-Conventional commits: `type(scope): what changed`, imperative, lowercase, no period (`feat(vue): add a prop`). Types: feat, fix, perf, refactor, docs, test, chore, ci. A breaking change takes a `!` before the colon (`feat(vue)!: …`).
+Conventional commits: `type(scope): what changed`, imperative, lowercase, no period (`feat(vue): add a prop`). Types: feat, fix, perf, refactor, docs, test, build, ci, chore. A breaking change takes a `!` before the colon (`feat(vue)!: …`).
 
-The next version is read from these messages, so CI checks them on every pull request, title included.
+One logical change per commit, with a body only to explain why. No AI signature: no `Co-Authored-By: Claude`, no `Claude-Session`, no "Generated with Claude Code".
+
+The next version is read from these messages, so CI checks the new commits of every pull request, title included, and of every push to the default branch.
 
 ## Pull requests
 
@@ -44,7 +46,7 @@ Maintainers only. Versions follow [Semantic Versioning](https://semver.org):
 | `fix`, `perf` | patch | patch |
 | `feat` | minor | minor |
 | `!` or `BREAKING CHANGE:` | minor | major |
-| `refactor`, `docs`, `test`, `chore`, `ci` | no release | no release |
+| `refactor`, `docs`, `test`, `build`, `ci`, `chore` | no release | no release |
 
 To release, run the `Publish` workflow (`Actions` > `Publish` > `Run workflow`) on the default branch. It picks the version, dates the changelog, tests, pushes the `chore(release): vX.Y.Z` commit and its tag, publishes to npm with provenance and creates the GitHub release. Choose `major` instead of `auto` to go to `1.0.0`. If npm fails, run it again: it publishes the version already tagged.
 
@@ -61,7 +63,7 @@ npm run release
 npm run check
 npm publish --access public
 git push --follow-tags
-npx npm@latest trust github <package> --repo benitodotcool/<repository> --file publish.yml --allow-publish
+npx npm@latest trust github <package> --repo brun-network/<repository> --file publish.yml --allow-publish
 ```
 
 npm drops a trusted publisher that has not published anything within two days, so run the last command shortly before the second release.
