@@ -61,7 +61,7 @@ npm run release
 npm run check
 npm publish --access public
 git push --follow-tags
-npx npm@latest trust github <package> --repo benitodotcool/<repository> --file publish.yml --allow-publish
+npx npm@latest trust github <package> --repo brun-network/<repository> --file publish.yml --allow-publish
 ```
 
 npm drops a trusted publisher that has not published anything within two days, so run the last command shortly before the second release.
