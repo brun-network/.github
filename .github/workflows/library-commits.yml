@@ -10,7 +10,7 @@ jobs:
   # The next version is read from these messages. Only the new commits are checked, never the history.
   conventional:
     # The first push of a repository has nothing before it.
-    if: github.event.before != '0000000000000000000000000000000000000000'
+    if: '!github.event.created'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
