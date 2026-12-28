@@ -1,0 +1,26 @@
+# .github
+
+Shared defaults for the repositories of [benitodotcool](https://github.com/benitodotcool).
+
+- **Community files.** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, the pull request template and the issue forms apply to every repository that does not have its own. A license cannot be shared this way.
+- **Workflows for libraries.** [`library-check`](.github/workflows/library-check.yml), [`library-commits`](.github/workflows/library-commits.yml) and [`library-publish`](.github/workflows/library-publish.yml) are called by each library. A change merged here reaches all of them on their next run, so test it on one library first.
+
+New libraries start from [library-template](https://github.com/benitodotcool/library-template) (private).
+
+## Calling the workflows
+
+```yaml
+jobs:
+  check:
+    uses: benitodotcool/.github/.github/workflows/library-check.yml@main
+    with:
+      setup: npx playwright install --with-deps chromium # optional, runs after npm ci
+```
+
+| Workflow | Expects in the library |
+| --- | --- |
+| `library-check` | `npm run check` |
+| `library-commits` | `scripts/check-commits.js` |
+| `library-publish` | `npm run check`, `npm run release`, called from a file named `publish.yml` |
+
+npm checks the name of the calling file, so the trusted publisher of each package names `publish.yml`, not `library-publish.yml`.
