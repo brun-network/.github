@@ -52,19 +52,22 @@ Maintainers only. Versions follow [Semantic Versioning](https://semver.org):
 | `fix`, `perf` | patch | patch |
 | `feat` | minor | minor |
 | `!` or `BREAKING CHANGE:` | minor | major |
-| `refactor`, `docs`, `test`, `build`, `ci`, `chore` | no release | no release |
+| `refactor`, `docs`, `test`, `build`, `ci`, `chore` | patch | patch |
 
-To release:
+Every merge is published: the default branch and npm always hold the same version.
 
-1. On a `chore/release` branch, run `npm run release`. It picks the version, dates the changelog and makes the `chore(release): vX.Y.Z` commit. Add `-- major` to go to `1.0.0`.
-2. Open a pull request with that commit and merge it.
-3. Run the `Publish` workflow (`Actions` > `Publish` > `Run workflow`) on the default branch. It tests, tags the version, publishes to npm with provenance and creates the GitHub release. If npm fails, run it again: it publishes the version already tagged.
+1. At the end of a pull request, run `npm run release` and push its commit. It picks the version from the commits, dates the changelog and makes the `chore(release): vX.Y.Z` commit. Without a `feat`, `fix`, `perf` or breaking change, it writes the notes itself. Add `-- major` to go to `1.0.0`. CI refuses a pull request that does not raise the version.
+2. Merge it. The `Publish` workflow tests, tags the version, publishes to npm with provenance and creates the GitHub release. If it fails, re-run its failed jobs: it publishes the version already tagged.
+
+When another pull request was merged first, drop the release commit, rebase, and run `npm run release` again. The same goes for a commit added after it.
+
+A contributor from outside can leave the version out: a maintainer adds it before the merge.
 
 `npm run release -- --dry-run` shows the next version and its notes without changing anything.
 
 ### The first release
 
-npm accepts a trusted publisher only on a package that already exists, so the first version is published from a computer. Merge its release pull request, then, on an up-to-date default branch:
+npm accepts a trusted publisher only on a package that already exists, so the first version is published from a computer. Merge its release pull request, which publishes nothing yet, then, on an up-to-date default branch:
 
 ```sh
 npm login
@@ -75,4 +78,4 @@ gh release create "v$(node -p "require('./package.json').version")" --target "$(
 npx npm@latest trust github <package> --repo brun-network/<repository> --file publish.yml --allow-publish
 ```
 
-npm drops a trusted publisher that has not published anything within two days, so run the last command shortly before the second release.
+npm drops a trusted publisher that has not published anything within two days, so merge a second version before that. After its first publish, it no longer expires.

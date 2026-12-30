@@ -1,6 +1,6 @@
 name: Library publish
 
-# Publishes the version merged on the default branch. It never writes to that branch: only the owner can.
+# Publishes the version merged on the default branch, on every merge. It never writes to that branch: only the owner can.
 
 on:
   workflow_call:
@@ -15,8 +15,33 @@ permissions:
   id-token: write
 
 jobs:
-  publish:
+  # npm accepts a workflow only on a package it already has: the first version is published by hand.
+  package:
     if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.npm.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: npm
+        run: |
+          if [ "$(node -p "Boolean(require('./package.json').private)")" = true ]; then
+            echo "This package is private: nothing to publish."
+            exit 0
+          fi
+          name=$(node -p "require('./package.json').name")
+          if error=$(npm view "$name" name 2>&1 >/dev/null); then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif grep -q E404 <<< "$error"; then
+            echo "::notice::$name is not on npm yet: publish its first version by hand."
+          else
+            echo "$error"
+            exit 1
+          fi
+
+  publish:
+    needs: package
+    if: needs.package.outputs.exists == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -38,7 +63,7 @@ jobs:
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
           if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
-            echo "::error::$version is already on npm: merge a release pull request first."
+            echo "::error::$version is already on npm: every merge must bring a new version. Merge a pull request made with npm run release."
             exit 1
           fi
           if [ -n "$(git tag --list "v$version")" ]; then
