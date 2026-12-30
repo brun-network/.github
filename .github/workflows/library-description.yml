@@ -1,0 +1,33 @@
+name: Library description
+
+on:
+  workflow_call:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  # The signature is added on the way to GitHub, after the author has written the description.
+  clean:
+    # The token of a fork cannot edit the pull request.
+    if: github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove the signature of Claude
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          gh api "$PULL_REQUEST" --jq '.body // ""' > before.md
+          perl -0pe '
+            s/\r\n/\n/g;
+            s/^[ \t]*[_*]*(?:\xF0\x9F\xA4\x96)?[ \t]*Generated (?:by|with) \[?Claude Code\b[^\n]*\n?//gim;
+            s/^[ \t]*https:\/\/claude\.ai\/code\/session_\w+[ \t]*\n?//gm;
+            s/(?:\n+---)?\s*\z/\n/;
+          ' before.md > after.md
+          if grep -Eiq 'Generated (by|with) \[?Claude Code|^https://claude\.ai/code/session_' before.md; then
+            gh api -X PATCH "$PULL_REQUEST" -F body=@after.md --silent
+            echo 'Signature removed.'
+          else
+            echo 'No signature.'
+          fi

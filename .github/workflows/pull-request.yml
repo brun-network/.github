@@ -1,0 +1,14 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    permissions:
+      pull-requests: write
+    uses: ./.github/workflows/library-description.yml
