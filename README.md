@@ -21,6 +21,8 @@ jobs:
 | --- | --- |
 | `library-check` | `npm run check` |
 | `library-commits` | `scripts/check-commits.js`, called on pull requests and on pushes to the default branch |
-| `library-publish` | `npm run check`, `npm run release`, called from a file named `publish.yml` |
+| `library-publish` | `npm run check`, `npm run release -- --notes`, called from a file named `publish.yml` |
+
+`library-publish` publishes the version already merged on the default branch, and pushes only its tag.
 
 npm checks the name of the calling file, so the trusted publisher of each package names `publish.yml`, not `library-publish.yml`.
